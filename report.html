@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Keamanan — VulnScanner AI</title>
+  <meta name="description" content="Laporan lengkap hasil scanning kerentanan keamanan website.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/report.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <div class="logo-icon">🛡️</div>
+      Vuln<span class="accent">Scanner</span> AI
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="history.html">Riwayat Scan</a></li>
+    </ul>
+    <div class="navbar-actions" id="navbarActions"></div>
+  </nav>
+
+  <div class="report-page">
+
+    <!-- ==================== REPORT HEADER ==================== -->
+    <div class="report-header">
+      <div class="report-header-top">
+        <div class="report-title-section">
+          <h1>📋 Laporan Keamanan Website</h1>
+          <div class="report-target" id="reportTarget">
+            🌐 <span id="reportTargetUrl">—</span>
+          </div>
+          <div class="report-meta-row">
+            <span class="badge badge-info" id="reportMode">—</span>
+            <span class="badge" style="background:rgba(148,163,184,0.1);color:var(--text-secondary);border:1px solid var(--border);" id="reportDate">—</span>
+            <span class="badge" style="background:rgba(148,163,184,0.1);color:var(--text-secondary);border:1px solid var(--border);" id="reportDuration">—</span>
+          </div>
+        </div>
+
+        <div class="report-actions">
+          <button class="btn btn-secondary btn-sm" onclick="copyReportSummary()" id="copyBtn">
+            📋 Copy Summary
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="exportPDF()" id="pdfBtn">
+            📄 Export PDF
+          </button>
+          <a href="index.html" class="btn btn-ghost btn-sm">🔄 Scan Baru</a>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="summary-stats">
+        <div class="summary-stat critical">
+          <div class="summary-stat-number" id="statCritical">0</div>
+          <div class="summary-stat-label">🔴 Critical</div>
+        </div>
+        <div class="summary-stat high">
+          <div class="summary-stat-number" id="statHigh">0</div>
+          <div class="summary-stat-label">🟠 High</div>
+        </div>
+        <div class="summary-stat medium">
+          <div class="summary-stat-number" id="statMedium">0</div>
+          <div class="summary-stat-label">🟡 Medium</div>
+        </div>
+        <div class="summary-stat low">
+          <div class="summary-stat-number" id="statLow">0</div>
+          <div class="summary-stat-label">🔵 Low</div>
+        </div>
+        <div class="summary-stat info">
+          <div class="summary-stat-number" id="statInfo">0</div>
+          <div class="summary-stat-label">🟣 Info</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== REPORT BODY ==================== -->
+    <div class="report-body">
+
+      <!-- LEFT: Main Content -->
+      <div class="report-main">
+
+        <!-- Risk Score Overview -->
+        <div class="risk-overview-card" id="riskOverviewCard">
+          <div class="risk-overview-inner">
+            <div class="risk-gauge">
+              <svg viewBox="0 0 120 120">
+                <circle class="rg-bg"   cx="60" cy="60" r="56"/>
+                <circle class="rg-fill" cx="60" cy="60" r="56" id="riskGaugeFill"/>
+              </svg>
+              <div class="risk-gauge-center">
+                <div class="risk-gauge-score" id="riskGaugeScore">—</div>
+                <div class="risk-gauge-grade" id="riskGaugeGrade">—</div>
+              </div>
+            </div>
+            <div class="risk-summary-text">
+              <h2 id="riskSummaryTitle">Menghitung skor risiko...</h2>
+              <p id="riskSummaryDesc">Laporan sedang disiapkan.</p>
+              <div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;" id="riskTags"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-card">
+          <div class="section-header">
+            <div class="section-title"><span class="icon">📊</span> Distribusi Kerentanan</div>
+          </div>
+          <canvas id="vulnChart" style="max-height:200px;"></canvas>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="findings-filter-bar" id="filterBar">
+          <button class="filter-chip active" onclick="filterFindings('all', this)" data-filter="all">
+            Semua <span class="filter-count" id="fcAll">0</span>
+          </button>
+          <button class="filter-chip critical" onclick="filterFindings('critical', this)" data-filter="critical">
+            🔴 Critical <span class="filter-count" id="fcCritical">0</span>
+          </button>
+          <button class="filter-chip high" onclick="filterFindings('high', this)" data-filter="high">
+            🟠 High <span class="filter-count" id="fcHigh">0</span>
+          </button>
+          <button class="filter-chip medium" onclick="filterFindings('medium', this)" data-filter="medium">
+            🟡 Medium <span class="filter-count" id="fcMedium">0</span>
+          </button>
+          <button class="filter-chip low" onclick="filterFindings('low', this)" data-filter="low">
+            🔵 Low <span class="filter-count" id="fcLow">0</span>
+          </button>
+          <button class="filter-chip info" onclick="filterFindings('info', this)" data-filter="info">
+            🟣 Info <span class="filter-count" id="fcInfo">0</span>
+          </button>
+        </div>
+
+        <!-- Findings List -->
+        <div id="findingsList">
+          <!-- Populated by JS -->
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Sidebar -->
+      <div class="report-sidebar">
+
+        <!-- Agent Summary -->
+        <div class="section-box">
+          <h3>🤖 Agent Summary</h3>
+          <div id="agentSummaryList">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Scan Info -->
+        <div class="section-box">
+          <h3>ℹ️ Informasi Scan</h3>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;" id="scanInfoList">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="section-box">
+          <h3>💡 Top Rekomendasi</h3>
+          <div style="display:flex;flex-direction:column;gap:0.625rem;" id="topRecommendations">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- New Scan -->
+        <div style="text-align:center;margin-top:1rem;">
+          <a href="index.html" class="btn btn-primary" style="width:100%;justify-content:center;">
+            🚀 Mulai Scan Baru
+          </a>
+          <a href="history.html" class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:0.5rem;">
+            📋 Lihat Semua Riwayat
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>
