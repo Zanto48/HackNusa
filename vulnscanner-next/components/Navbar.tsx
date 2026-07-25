@@ -40,10 +40,20 @@ export default function Navbar() {
   const handleCaraKerja = (e: React.MouseEvent) => {
     e.preventDefault();
     setMenuOpen(false);
+    setActiveSection("cara-kerja");
     if (pathname === "/") {
       document.getElementById("cara-kerja")?.scrollIntoView({ behavior: "smooth" });
     } else {
       router.push("/#cara-kerja");
+    }
+  };
+
+  const handleHome = (e?: React.MouseEvent) => {
+    setMenuOpen(false);
+    setActiveSection("home");
+    if (pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      e?.preventDefault();
     }
   };
 
@@ -55,14 +65,14 @@ export default function Navbar() {
     <>
       <nav className="navbar">
         {/* Logo */}
-        <Link href="/" className="navbar-brand" onClick={() => setMenuOpen(false)}>
+        <Link href="/" className="navbar-brand" onClick={handleHome}>
           <span className="brand-icon">VS</span>
           Vuln<span className="brand-accent">Scanner</span> AI
         </Link>
 
         {/* Desktop Center Nav */}
         <ul className="navbar-center">
-          <li><Link href="/" className={isHome ? "active" : ""}>Home</Link></li>
+          <li><Link href="/" className={isHome ? "active" : ""} onClick={handleHome}>Home</Link></li>
           <li><a href="/#cara-kerja" className={isCaraKerja ? "active" : ""} onClick={handleCaraKerja}>Cara Kerja</a></li>
           <li><Link href="/history" className={isRiwayat ? "active" : ""}>Riwayat</Link></li>
         </ul>
@@ -83,7 +93,7 @@ export default function Navbar() {
       {menuOpen && (
         <div className="mobile-menu-overlay" onClick={() => setMenuOpen(false)}>
           <div className="mobile-menu" onClick={e => e.stopPropagation()}>
-            <Link href="/" className={`mobile-nav-link${isHome ? " active" : ""}`} onClick={() => setMenuOpen(false)}>
+            <Link href="/" className={`mobile-nav-link${isHome ? " active" : ""}`} onClick={handleHome}>
               Home
             </Link>
             <a href="/#cara-kerja" className={`mobile-nav-link${isCaraKerja ? " active" : ""}`} onClick={handleCaraKerja}>
