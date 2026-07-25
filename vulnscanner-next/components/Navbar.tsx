@@ -66,8 +66,7 @@ export default function Navbar() {
       <nav className="navbar">
         {/* Logo */}
         <Link href="/" className="navbar-brand" onClick={handleHome}>
-          <span className="brand-icon">VS</span>
-          Vuln<span className="brand-accent">Scanner</span> AI
+          AI <span className="brand-accent">Scanner</span>
         </Link>
 
         {/* Desktop Center Nav */}

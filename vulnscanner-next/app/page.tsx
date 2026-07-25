@@ -191,7 +191,6 @@ export default function HomePage() {
 
         <p className="hero-subtitle anim-fadeInUp delay-2">
           Temukan celah keamanan website sebelum hacker menemukannya.
-          5 AI agent bekerja paralel: crawl, scan, audit, probe, laporkan.
         </p>
 
         {/* Scan Input Box */}

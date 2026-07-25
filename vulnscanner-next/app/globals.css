@@ -783,20 +783,13 @@ body.bg-grid {
   border-radius: var(--r-lg);
   padding: 1.5rem;
   position: relative;
-  transition: all var(--t);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
-.step-card:hover { border-color: var(--accent-border); transform: translateY(-3px); }
-.step-card::after {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: var(--accent);
-  border-radius: var(--r-lg) var(--r-lg) 0 0;
-  transform: scaleX(0);
-  transition: transform var(--t);
+.step-card:hover {
+  border-color: var(--accent-border);
+  transform: scale(1.03);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--accent-border);
 }
-.step-card:hover::after { transform: scaleX(1); }
 
 .step-num {
   font-family: var(--font-display);
