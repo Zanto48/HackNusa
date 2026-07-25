@@ -49,23 +49,22 @@ function riskColor(score: number) {
 function showToast(msg: string, type = "success") {
   const c = document.getElementById("toastContainer");
   if (!c) return;
-  const icons: Record<string, string> = { success: "✅", error: "❌", warning: "⚠️", info: "ℹ️" };
   const t = document.createElement("div");
   t.className = `toast ${type}`;
-  t.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  t.innerHTML = `<span>${msg}</span>`;
   c.appendChild(t);
   setTimeout(() => t.remove(), 3500);
 }
 
 export default function HistoryPage() {
   const router = useRouter();
-  const [all, setAll]         = useState<HistoryEntry[]>([]);
+  const [all, setAll]           = useState<HistoryEntry[]>([]);
   const [filtered, setFiltered] = useState<HistoryEntry[]>([]);
-  const [page, setPage]       = useState(1);
-  const [search, setSearch]   = useState("");
-  const [modeF, setModeF]     = useState("all");
-  const [sevF, setSevF]       = useState("all");
-  const [sortF, setSortF]     = useState("newest");
+  const [page, setPage]         = useState(1);
+  const [search, setSearch]     = useState("");
+  const [modeF, setModeF]       = useState("all");
+  const [sevF, setSevF]         = useState("all");
+  const [sortF, setSortF]       = useState("newest");
   const [delModal, setDelModal] = useState<{ open: boolean; id?: string; url?: string }>({ open: false });
   const [clearModal, setClearModal] = useState(false);
 
@@ -124,18 +123,18 @@ export default function HistoryPage() {
   const uniqueTargets = new Set(all.map(h => { try { return new URL(h.targetUrl).hostname; } catch { return h.targetUrl; } })).size;
   const totalFindings = all.reduce((a, h) => a + Object.values(h.counts).reduce((x, v) => x + v, 0), 0);
 
-  const modeLabels: Record<string, string> = { quick: "⚡ Quick", deep: "🔬 Deep", full: "🛡️ Full" };
+  const modeLabels: Record<string, string> = { quick: "Quick", deep: "Deep", full: "Full" };
 
   const viewReport = (entry: HistoryEntry) => {
     const rep = {
       id: entry.id, targetUrl: entry.targetUrl, mode: entry.mode, scanDate: entry.scanDate,
       duration: entry.duration, counts: entry.counts, riskScore: entry.riskScore,
       riskInfo: entry.riskInfo, findings: [], agentStats: {
-        crawler:     { icon: "🕷️", color: "var(--low)",      findings: 0 },
-        vulnscan:    { icon: "🛡️", color: "var(--critical)", findings: (entry.counts.critical || 0) + (entry.counts.high || 0) },
-        authbreaker: { icon: "🔑", color: "var(--medium)",   findings: Math.ceil((entry.counts.high || 0) / 2) },
-        networkprobe:{ icon: "📡", color: "var(--accent)",   findings: entry.counts.medium || 0 },
-        reportgen:   { icon: "🧠", color: "#F6AD55",         findings: 0 },
+        crawler:      { icon: "", color: "var(--low)",      findings: 0 },
+        vulnscan:     { icon: "", color: "var(--critical)", findings: (entry.counts.critical || 0) + (entry.counts.high || 0) },
+        authbreaker:  { icon: "", color: "var(--medium)",   findings: Math.ceil((entry.counts.high || 0) / 2) },
+        networkprobe: { icon: "", color: "var(--accent)",   findings: entry.counts.medium || 0 },
+        reportgen:    { icon: "", color: "#F6AD55",         findings: 0 },
       },
     };
     sessionStorage.setItem("currentReport", JSON.stringify(rep));
@@ -173,13 +172,12 @@ export default function HistoryPage() {
       {/* Stats */}
       <div className="history-stats">
         {[
-          { icon: "🔍", num: totalScans,    label: "Total Scans",    color: "var(--accent)" },
-          { icon: "🚨", num: totalCritical, label: "Critical Bugs",  color: "var(--critical)" },
-          { icon: "🌐", num: uniqueTargets, label: "Unique Targets",  color: "var(--medium)" },
-          { icon: "🐛", num: totalFindings, label: "Total Findings", color: "var(--low)" },
+          { num: totalScans,    label: "Total Scans",    color: "var(--accent)" },
+          { num: totalCritical, label: "Critical Bugs",  color: "var(--critical)" },
+          { num: uniqueTargets, label: "Unique Targets", color: "var(--medium)" },
+          { num: totalFindings, label: "Total Findings", color: "var(--low)" },
         ].map(s => (
           <div key={s.label} className="history-stat-card">
-            <div className="history-stat-icon">{s.icon}</div>
             <div>
               <div className="history-stat-num" style={{ color: s.color }}>{s.num}</div>
               <div className="history-stat-label">{s.label}</div>
@@ -191,7 +189,6 @@ export default function HistoryPage() {
       {/* Filter Bar */}
       <div className="filter-bar">
         <div className="filter-search-wrap">
-          <span className="filter-search-icon">🔍</span>
           <input
             className="filter-search"
             placeholder="Cari URL target..."
@@ -217,20 +214,20 @@ export default function HistoryPage() {
           <option value="highest-risk">Risk Tertinggi</option>
           <option value="most-findings">Paling Banyak Temuan</option>
         </select>
-        <button className="btn btn-danger btn-sm" onClick={() => setClearModal(true)}>🗑 Hapus Semua</button>
+        <button className="btn btn-danger btn-sm" onClick={() => setClearModal(true)}>Hapus Semua</button>
       </div>
 
       {/* Table */}
       <div className="history-table-wrap">
         {all.length === 0 ? (
           <div className="table-empty">
-            <div className="table-empty-icon">📋</div>
+            <div className="table-empty-icon">[ ]</div>
             <div style={{ marginBottom: "0.35rem", fontWeight: 600 }}>Belum ada riwayat scan</div>
             <div style={{ fontSize: "0.78rem" }}>Mulai scan dari halaman utama.</div>
           </div>
         ) : filtered.length === 0 ? (
           <div className="table-empty">
-            <div className="table-empty-icon">🔍</div>
+            <div className="table-empty-icon">[ ]</div>
             <div>Tidak ada hasil yang cocok dengan filter.</div>
           </div>
         ) : (
@@ -285,8 +282,8 @@ export default function HistoryPage() {
                     </td>
                     <td>
                       <div className="h-actions">
-                        <button className="h-action-btn view" title="Lihat Detail" onClick={() => viewReport(h)}>👁</button>
-                        <button className="h-action-btn delete" title="Hapus" onClick={() => setDelModal({ open: true, id: h.id, url: h.targetUrl })}>🗑</button>
+                        <button className="h-action-btn view" title="Lihat Detail" onClick={() => viewReport(h)}>Detail</button>
+                        <button className="h-action-btn delete" title="Hapus" onClick={() => setDelModal({ open: true, id: h.id, url: h.targetUrl })}>Hapus</button>
                       </div>
                     </td>
                   </tr>
@@ -304,13 +301,13 @@ export default function HistoryPage() {
             {start + 1}–{Math.min(start + PER_PAGE, filtered.length)} dari {filtered.length} scan
           </div>
           <div className="pagination-controls">
-            <button className="page-btn" disabled={page === 1} onClick={() => setPage(p => p - 1)}>‹</button>
+            <button className="page-btn" disabled={page === 1} onClick={() => setPage(p => p - 1)}>&#8249;</button>
             {Array.from({ length: totalPages }, (_, i) => i + 1)
               .filter(p => Math.abs(p - page) <= 2)
               .map(p => (
                 <button key={p} className={`page-btn${p === page ? " active" : ""}`} onClick={() => setPage(p)}>{p}</button>
               ))}
-            <button className="page-btn" disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>›</button>
+            <button className="page-btn" disabled={page === totalPages} onClick={() => setPage(p => p + 1)}>&#8250;</button>
           </div>
         </div>
       )}
@@ -319,7 +316,6 @@ export default function HistoryPage() {
       <div className={`modal-overlay${delModal.open ? " open" : ""}`}
         onClick={e => e.target === e.currentTarget && setDelModal({ open: false })}>
         <div className="modal-box">
-          <div className="modal-icon">🗑️</div>
           <div className="modal-title">Hapus Riwayat Scan?</div>
           <div className="modal-desc">Scan untuk:<br /><strong style={{ fontFamily: "var(--font-mono)", fontSize: "0.85rem" }}>{delModal.url}</strong></div>
           <div className="modal-actions">
@@ -333,7 +329,6 @@ export default function HistoryPage() {
       <div className={`modal-overlay${clearModal ? " open" : ""}`}
         onClick={e => e.target === e.currentTarget && setClearModal(false)}>
         <div className="modal-box">
-          <div className="modal-icon">⚠️</div>
           <div className="modal-title">Hapus Semua Riwayat?</div>
           <div className="modal-desc">{all.length} riwayat scan akan dihapus permanen dan tidak bisa dikembalikan.</div>
           <div className="modal-actions">

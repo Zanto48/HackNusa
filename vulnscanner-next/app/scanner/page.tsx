@@ -10,11 +10,11 @@ interface AgentState {
 }
 
 const AGENT_DEFS: Pick<AgentState, "name" | "icon" | "color">[] = [
-  { name: "WebCrawler AI",    icon: "🕷️", color: "#68D391" },
-  { name: "VulnScan AI",     icon: "🛡️", color: "#E53E3E" },
-  { name: "AuthBreaker AI",  icon: "🔑", color: "#ECC94B" },
-  { name: "NetworkProbe AI", icon: "📡", color: "#8EC3B3" },
-  { name: "ReportGen AI",    icon: "🧠", color: "#F6AD55" },
+  { name: "WebCrawler AI",    icon: "WC", color: "#68D391" },
+  { name: "VulnScan AI",     icon: "VS", color: "#E53E3E" },
+  { name: "AuthBreaker AI",  icon: "AB", color: "#ECC94B" },
+  { name: "NetworkProbe AI", icon: "NP", color: "#8EC3B3" },
+  { name: "ReportGen AI",    icon: "RG", color: "#F6AD55" },
 ];
 
 const initAgents = (): AgentState[] =>
@@ -28,10 +28,9 @@ const SEV_COLORS: Record<string, string> = {
 function showToast(msg: string, type = "success") {
   const c = document.getElementById("toastContainer");
   if (!c) return;
-  const icons: Record<string, string> = { success: "✅", error: "❌", warning: "⚠️", info: "ℹ️" };
   const t = document.createElement("div");
   t.className = `toast ${type}`;
-  t.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  t.innerHTML = `<span>${msg}</span>`;
   c.appendChild(t);
   setTimeout(() => t.remove(), 3500);
 }
@@ -43,7 +42,7 @@ export default function ScannerPage() {
   const [endpoints, setEndpoints]     = useState<Endpoint[]>([]);
   const [counts, setCounts]           = useState({ critical: 0, high: 0, medium: 0, low: 0, info: 0, total: 0 });
   const [overallPct, setOverallPct]   = useState(0);
-  const [overallText, setOverallText] = useState("🔄 Inisialisasi agent...");
+  const [overallText, setOverallText] = useState("Inisialisasi agent...");
   const [riskScore, setRiskScore]     = useState<number | null>(null);
   const [riskInfo, setRiskInfo]       = useState<{ grade: string; label: string; color: string } | null>(null);
   const [elapsed, setElapsed]         = useState("00:00");
@@ -61,11 +60,11 @@ export default function ScannerPage() {
     const raw = fs.reduce((a, f) => a + (w[f.severity] || 0), 0);
     const score = Math.min(100, Math.round((raw / Math.max(fs.length * 40, 40)) * 100));
     setRiskScore(score);
-    if (score >= 80)       setRiskInfo({ grade: "F", label: "Kritis",            color: "var(--critical)" });
-    else if (score >= 60)  setRiskInfo({ grade: "D", label: "Berbahaya",          color: "var(--high)" });
-    else if (score >= 40)  setRiskInfo({ grade: "C", label: "Berisiko",           color: "var(--medium)" });
-    else if (score >= 20)  setRiskInfo({ grade: "B", label: "Perlu Perhatian",    color: "#63B3ED" });
-    else                   setRiskInfo({ grade: "A", label: "Relatif Aman",       color: "var(--low)" });
+    if (score >= 80)       setRiskInfo({ grade: "F", label: "Kritis",         color: "var(--critical)" });
+    else if (score >= 60)  setRiskInfo({ grade: "D", label: "Berbahaya",       color: "var(--high)" });
+    else if (score >= 40)  setRiskInfo({ grade: "C", label: "Berisiko",        color: "var(--medium)" });
+    else if (score >= 20)  setRiskInfo({ grade: "B", label: "Perlu Perhatian", color: "#63B3ED" });
+    else                   setRiskInfo({ grade: "A", label: "Relatif Aman",    color: "var(--low)" });
   }, []);
 
   useEffect(() => {
@@ -101,7 +100,7 @@ export default function ScannerPage() {
       onComplete: () => {
         timerRef.current && clearInterval(timerRef.current);
         setScanDone(true);
-        showToast("✅ Scan selesai! Laporan siap.", "success");
+        showToast("Scan selesai. Laporan siap.", "success");
       },
     });
 
@@ -109,7 +108,7 @@ export default function ScannerPage() {
   }, [updateRisk]);
 
   const statusLabel: Record<AgentStatus, string> = {
-    idle: "Menunggu...", running: "Berjalan...", done: "✓ Selesai", error: "✗ Error",
+    idle: "Menunggu...", running: "Berjalan...", done: "Selesai", error: "Error",
   };
 
   const riskOffset = riskScore !== null ? 283 - (riskScore / 100) * 283 : 283;
@@ -146,8 +145,8 @@ export default function ScannerPage() {
         </div>
 
         {!scanDone && (
-          <button className="btn btn-danger btn-sm" onClick={() => { stopScan(); timerRef.current && clearInterval(timerRef.current); showToast("⏹ Scan dihentikan.", "warning"); }}>
-            ⏹ Stop
+          <button className="btn btn-danger btn-sm" onClick={() => { stopScan(); timerRef.current && clearInterval(timerRef.current); showToast("Scan dihentikan.", "warning"); }}>
+            Stop
           </button>
         )}
       </div>
@@ -169,7 +168,7 @@ export default function ScannerPage() {
         <div className="scanner-main">
           {/* Agents Grid */}
           <div style={{ marginBottom: "0.5rem" }}>
-            <div className="panel-section-title">🤖 Agent Status</div>
+            <div className="panel-section-title">Agent Status</div>
           </div>
           <div className="agents-grid">
             {agents.map(agent => (
@@ -190,8 +189,8 @@ export default function ScannerPage() {
                     <div
                       className={`dot${agent.status === "running" ? " active" : ""}`}
                       style={
-                        agent.status === "done"  ? { background: "var(--low)",      boxShadow: "0 0 6px var(--low)" } :
-                        agent.status === "error" ? { background: "var(--critical)", boxShadow: "0 0 6px var(--critical)" } :
+                        agent.status === "done"    ? { background: "var(--low)",      boxShadow: "0 0 6px var(--low)" } :
+                        agent.status === "error"   ? { background: "var(--critical)", boxShadow: "0 0 6px var(--critical)" } :
                         agent.status === "running" ? { background: agent.color, boxShadow: `0 0 6px ${agent.color}` } : {}
                       }
                     />
@@ -225,9 +224,8 @@ export default function ScannerPage() {
           {/* Complete Banner */}
           {scanDone && (
             <div className="complete-banner">
-              <div className="complete-banner-icon">✅</div>
               <div className="complete-banner-info">
-                <h3>Scanning Selesai!</h3>
+                <h3>Scanning Selesai</h3>
                 <p>Semua agent telah menyelesaikan tugasnya. Laporan lengkap siap dilihat.</p>
               </div>
               <button
@@ -235,14 +233,14 @@ export default function ScannerPage() {
                 style={{ marginLeft: "auto", flexShrink: 0 }}
                 onClick={() => router.push("/report")}
               >
-                📊 Lihat Laporan
+                Lihat Laporan
               </button>
             </div>
           )}
 
           {/* Live Findings */}
           <div style={{ marginTop: "1.5rem", marginBottom: "0.5rem" }}>
-            <div className="panel-section-title">🔍 Live Findings ({findings.length})</div>
+            <div className="panel-section-title">Live Findings ({findings.length})</div>
           </div>
           <div className="findings-stream">
             {findings.length === 0 && (
@@ -274,7 +272,7 @@ export default function ScannerPage() {
         <div className="scanner-aside">
           {/* Severity Counts */}
           <div className="aside-section">
-            <div className="panel-section-title">📊 Severity</div>
+            <div className="panel-section-title">Severity</div>
             <div className="sev-counts-grid">
               {(["critical", "high", "medium", "low"] as const).map(s => (
                 <div key={s} className={`sev-count-card ${s}`}>
@@ -289,7 +287,7 @@ export default function ScannerPage() {
 
           {/* Risk Ring */}
           <div className="aside-section">
-            <div className="panel-section-title">⚠️ Risk Score</div>
+            <div className="panel-section-title">Risk Score</div>
             <div className="risk-ring-wrap">
               <div className="risk-ring">
                 <svg viewBox="0 0 100 100">
@@ -305,9 +303,9 @@ export default function ScannerPage() {
                 </svg>
                 <div className="risk-ring-val">
                   <div className="risk-ring-num" style={{ color: riskInfo?.color || "var(--text-muted)" }}>
-                    {riskScore ?? "—"}
+                    {riskScore ?? "N/A"}
                   </div>
-                  <div className="risk-ring-grade">{riskInfo ? `Grade ${riskInfo.grade}` : "—"}</div>
+                  <div className="risk-ring-grade">{riskInfo ? `Grade ${riskInfo.grade}` : "N/A"}</div>
                 </div>
               </div>
               <div className="risk-ring-label">{riskInfo?.label || "Menghitung..."}</div>
@@ -318,7 +316,7 @@ export default function ScannerPage() {
 
           {/* Endpoints */}
           <div className="aside-section">
-            <div className="panel-section-title">🔗 Endpoints ({endpoints.length})</div>
+            <div className="panel-section-title">Endpoints ({endpoints.length})</div>
             <div className="endpoints-list">
               {endpoints.length === 0
                 ? <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", textAlign: "center", padding: "0.75rem" }}>Crawler berjalan...</div>

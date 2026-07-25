@@ -15,7 +15,7 @@ function DonutChart({ critical = 0, high = 0, medium = 0, low = 0, info = 0 }: {
     return (
       <div className="donut-wrap">
         <div className="donut-empty">
-          <div className="donut-empty-icon">📊</div>
+          <div className="donut-empty-icon">[ ]</div>
           <div style={{ fontSize: "0.7rem" }}>Belum ada data</div>
         </div>
         <div className="donut-legend" />
@@ -73,10 +73,9 @@ function DonutChart({ critical = 0, high = 0, medium = 0, low = 0, info = 0 }: {
 function showToast(msg: string, type = "info") {
   const c = document.getElementById("toastContainer");
   if (!c) return;
-  const icons: Record<string, string> = { success: "✅", error: "❌", warning: "⚠️", info: "ℹ️" };
   const t = document.createElement("div");
   t.className = `toast ${type}`;
-  t.innerHTML = `<span>${icons[type] || "📢"}</span><span>${msg}</span>`;
+  t.innerHTML = `<span>${msg}</span>`;
   c.appendChild(t);
   setTimeout(() => t.remove(), 3500);
 }
@@ -167,16 +166,14 @@ export default function HomePage() {
   const riskColor = (score: number) =>
     score >= 80 ? "var(--critical)" : score >= 60 ? "var(--high)" : score >= 40 ? "var(--medium)" : "var(--low)";
 
-  const modeLabels: Record<string, string> = { quick: "⚡ Quick", deep: "🔬 Deep", full: "🛡️ Full" };
+  const modeLabels: Record<string, string> = { quick: "Quick", deep: "Deep", full: "Full" };
 
   const counts = lastReport?.counts ?? { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
   const totalBugs = Object.values(counts).reduce((a, b) => a + b, 0);
 
   return (
     <>
-      {/* ======================================================
-          HERO SECTION
-          ====================================================== */}
+      {/* HERO SECTION */}
       <section className="hero">
         <canvas
           ref={canvasRef}
@@ -185,7 +182,6 @@ export default function HomePage() {
         <div className="hero-glow" />
 
         <div className="hero-eyebrow anim-fadeInUp">
-          <span>🔍</span>
           AI-Powered Web Security Scanner
         </div>
 
@@ -195,10 +191,10 @@ export default function HomePage() {
 
         <p className="hero-subtitle anim-fadeInUp delay-2">
           Temukan celah keamanan website sebelum hacker menemukannya.
-          5 AI agent bekerja paralel — crawl, scan, audit, probe, laporkan.
+          5 AI agent bekerja paralel: crawl, scan, audit, probe, laporkan.
         </p>
 
-        {/* ---- Scan Input Box ---- */}
+        {/* Scan Input Box */}
         <div className="scan-box anim-fadeInUp delay-3">
           <div className="scan-box-inner">
             <div className="scan-input-row">
@@ -213,7 +209,7 @@ export default function HomePage() {
                 onKeyDown={e => e.key === "Enter" && handleScan()}
               />
               <button className="btn btn-primary btn-lg" onClick={handleScan}>
-                🚀 Mulai Analisis
+                Mulai Analisis
               </button>
             </div>
 
@@ -224,9 +220,6 @@ export default function HomePage() {
                   className={`scan-mode-btn${mode === m ? " active" : ""}`}
                   onClick={() => setMode(m)}
                 >
-                  <span className="mode-icon">
-                    {m === "quick" ? "⚡" : m === "deep" ? "🔬" : "🛡️"}
-                  </span>
                   <span className="mode-label">
                     {m === "quick" ? "Quick Scan" : m === "deep" ? "Deep Scan" : "Full Audit"}
                   </span>
@@ -240,7 +233,6 @@ export default function HomePage() {
         </div>
 
         <div className="scan-disclaimer anim-fadeInUp delay-4">
-          <span>⚠️</span>
           <span>
             Hanya untuk <strong>ethical security testing</strong>. Pastikan Anda memiliki izin
             dari pemilik website sebelum scanning. Penggunaan tanpa izin dapat melanggar hukum.
@@ -263,9 +255,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ======================================================
-          CARA KERJA SECTION
-          ====================================================== */}
+      {/* CARA KERJA SECTION */}
       <section className="cara-kerja-section" id="cara-kerja">
         <div className="container">
           <div className="section-eyebrow">Cara Kerja</div>
@@ -276,14 +266,13 @@ export default function HomePage() {
 
           <div className="steps-grid">
             {[
-              { num: "01", icon: "🌐", title: "Input URL Target", desc: "Masukkan URL website target, pilih mode scan (Quick/Deep/Full Audit), klik Mulai Analisis. Pastikan punya izin dari pemilik." },
-              { num: "02", icon: "🤖", title: "5 Agent Paralel", desc: "WebCrawler menjelajahi struktur, VulnScan menguji payload, AuthBreaker membobol auth, NetworkProbe mengaudit jaringan — semua bersamaan." },
-              { num: "03", icon: "🔎", title: "Deteksi & Analisis", desc: "Setiap agent menemukan celah di area spesialisasinya: SQLi, XSS, IDOR, JWT flaw, CSRF, header mismatch, SSL/TLS issues, dan lebih banyak lagi." },
-              { num: "04", icon: "📊", title: "Laporan Terstruktur", desc: "ReportGen AI mengompilasi semua temuan dengan CVSS score, tingkat severity, Proof of Concept, dan rekomendasi perbaikan yang spesifik." },
+              { num: "01", title: "Input URL Target", desc: "Masukkan URL website target, pilih mode scan (Quick/Deep/Full Audit), klik Mulai Analisis. Pastikan punya izin dari pemilik." },
+              { num: "02", title: "5 Agent Paralel", desc: "WebCrawler menjelajahi struktur, VulnScan menguji payload, AuthBreaker membobol auth, NetworkProbe mengaudit jaringan, semua bersamaan." },
+              { num: "03", title: "Deteksi dan Analisis", desc: "Setiap agent menemukan celah di area spesialisasinya: SQLi, XSS, IDOR, JWT flaw, CSRF, header mismatch, SSL/TLS issues, dan lebih banyak lagi." },
+              { num: "04", title: "Laporan Terstruktur", desc: "ReportGen AI mengompilasi semua temuan dengan CVSS score, tingkat severity, Proof of Concept, dan rekomendasi perbaikan yang spesifik." },
             ].map((step, i) => (
               <div key={step.num} className={`step-card anim-fadeInUp delay-${i + 1}`}>
                 <div className="step-num">{step.num}</div>
-                <div className="step-icon">{step.icon}</div>
                 <div className="step-title">{step.title}</div>
                 <div className="step-desc">{step.desc}</div>
               </div>
@@ -292,9 +281,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ======================================================
-          DASHBOARD / HASIL SCAN SECTION
-          ====================================================== */}
+      {/* DASHBOARD / HASIL SCAN SECTION */}
       <section className="dashboard-section section" id="dashboard">
         <div className="container">
           <div className="section-eyebrow">
@@ -313,23 +300,22 @@ export default function HomePage() {
           {lastReport && mounted && (
             <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", marginBottom: "2rem", marginTop: "0.5rem" }}>
               <span className="report-badge" suppressHydrationWarning>
-                📅 {new Date(lastReport.scanDate).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                {new Date(lastReport.scanDate).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
               </span>
               <span className="report-badge">
                 {modeLabels[lastReport.mode] || lastReport.mode}
               </span>
               {lastReport.duration != null && (
                 <span className="report-badge">
-                  ⏱ {Math.floor(lastReport.duration / 60)}m {lastReport.duration % 60}s
+                  {Math.floor(lastReport.duration / 60)}m {lastReport.duration % 60}s
                 </span>
               )}
             </div>
           )}
 
-          {/* ---- Stat Cards Row ---- */}
+          {/* Stat Cards Row */}
           <div className="stat-cards-row">
             <div className="stat-card" style={{ "--stat-color": "#E53E3E" } as React.CSSProperties}>
-              <div className="stat-card-icon">🐛</div>
               <div className="stat-card-value">{totalBugs}</div>
               <div className="stat-card-label">Total Bug Ditemukan</div>
               <div className="stat-card-sub">
@@ -338,7 +324,6 @@ export default function HomePage() {
             </div>
 
             <div className="stat-card" style={{ "--stat-color": "var(--critical)" } as React.CSSProperties}>
-              <div className="stat-card-icon">🚨</div>
               <div className="stat-card-value">{counts.critical}</div>
               <div className="stat-card-label">Critical / High</div>
               <div className="stat-card-sub">
@@ -347,33 +332,31 @@ export default function HomePage() {
             </div>
 
             <div className="stat-card" style={{ "--stat-color": "var(--accent)" } as React.CSSProperties}>
-              <div className="stat-card-icon">🎯</div>
               <div className="stat-card-value" style={{ fontSize: "1rem", marginTop: "0.35rem", fontFamily: "var(--font-mono)" }}>
                 {lastReport
                   ? lastReport.targetUrl.replace(/^https?:\/\//, "").split("/")[0].slice(0, 22)
-                  : "—"}
+                  : "N/A"}
               </div>
               <div className="stat-card-label">Target Aktif</div>
               <div className="stat-card-sub">{lastReport ? "Scan selesai" : "Belum ada target"}</div>
             </div>
 
             <div className="stat-card" style={{ "--stat-color": lastReport ? "var(--low)" : "var(--text-muted)" } as React.CSSProperties}>
-              <div className="stat-card-icon">🟢</div>
               <div className="stat-card-value" style={{ fontSize: "1.5rem", marginTop: "0.35rem" }}>
                 {lastReport
-                  ? (lastReport.riskInfo?.grade ?? "—")
-                  : "—"}
+                  ? (lastReport.riskInfo?.grade ?? "N/A")
+                  : "N/A"}
               </div>
               <div className="stat-card-label">Status / Grade</div>
               <div className="stat-card-sub">{lastReport?.riskInfo?.label ?? "Menunggu scan"}</div>
             </div>
           </div>
 
-          {/* ---- Chart + Table ---- */}
+          {/* Chart + Table */}
           <div className="dashboard-body">
             {/* Donut Chart */}
             <div className="chart-card">
-              <div className="chart-card-title">📊 Distribusi Severity</div>
+              <div className="chart-card-title">Distribusi Severity</div>
               <DonutChart {...counts} />
 
               {lastReport && (
@@ -391,13 +374,13 @@ export default function HomePage() {
             {/* Recent Scans Table */}
             <div className="table-card">
               <div className="table-card-header">
-                <div className="table-card-title">🕐 Recent Scans</div>
-                <a href="/history" className="btn btn-ghost btn-xs">Lihat Semua →</a>
+                <div className="table-card-title">Recent Scans</div>
+                <a href="/history" className="btn btn-ghost btn-xs">Lihat Semua</a>
               </div>
 
               {recentScans.length === 0 ? (
                 <div className="table-empty">
-                  <div className="table-empty-icon">📋</div>
+                  <div className="table-empty-icon">[ ]</div>
                   <div>Belum ada riwayat scan</div>
                   <div style={{ marginTop: "0.35rem", fontSize: "0.72rem" }}>
                     Mulai scan pertama Anda
@@ -468,28 +451,26 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ======================================================
-          CTA & FOOTER
-          ====================================================== */}
+      {/* CTA & FOOTER */}
       <div className="cta-section">
         <h2 className="cta-title">Amankan Website Anda Sekarang</h2>
-        <p className="cta-desc">Gratis, cepat, dan komprehensif — powered by 5 AI agents.</p>
+        <p className="cta-desc">Gratis, cepat, dan komprehensif, powered by 5 AI agents.</p>
         <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
           <button
             className="btn btn-primary btn-lg"
             onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); document.getElementById("urlInput")?.focus(); }}
           >
-            🚀 Mulai Analisis
+            Mulai Analisis
           </button>
-          <a href="/history" className="btn btn-secondary btn-lg">📋 Riwayat Scan</a>
+          <a href="/history" className="btn btn-secondary btn-lg">Riwayat Scan</a>
         </div>
       </div>
 
       <footer className="site-footer">
-        <div className="site-footer-logo">🛡️ VULNSCANNER AI</div>
-        <p>Platform keamanan web berbasis AI — untuk ethical security testing</p>
+        <div className="site-footer-logo">VULNSCANNER AI</div>
+        <p>Platform keamanan web berbasis AI untuk ethical security testing</p>
         <p style={{ marginTop: "0.35rem", opacity: 0.5 }}>
-          ⚠️ Hanya gunakan pada website yang Anda miliki atau dengan izin eksplisit.
+          Hanya gunakan pada website yang Anda miliki atau dengan izin eksplisit.
         </p>
       </footer>
     </>

@@ -34,29 +34,29 @@ function FindingCard({ finding, idx }: { finding: Finding; idx: number }) {
           <div className="finding-card-url">{finding.url}</div>
         </div>
         <div className="finding-card-meta">
-          <span className="finding-card-chevron">▾</span>
+          <span className="finding-card-chevron">&#9662;</span>
         </div>
       </div>
 
       {open && (
         <div className="finding-card-body">
           <div className="detail-section">
-            <div className="detail-label">📝 Deskripsi</div>
+            <div className="detail-label">Deskripsi</div>
             <div className="detail-text">{finding.description}</div>
           </div>
           {finding.poc && (
             <div className="detail-section">
-              <div className="detail-label">🔬 Proof of Concept</div>
+              <div className="detail-label">Proof of Concept</div>
               <pre className="detail-poc">{finding.poc}</pre>
             </div>
           )}
           <div className="detail-section">
-            <div className="detail-label">🛠️ Rekomendasi Perbaikan</div>
+            <div className="detail-label">Rekomendasi Perbaikan</div>
             <div className="detail-text">{finding.remediation}</div>
           </div>
           {finding.references?.length > 0 && (
             <div className="detail-section">
-              <div className="detail-label">🔗 Referensi</div>
+              <div className="detail-label">Referensi</div>
               <div className="detail-refs">
                 {finding.references.map(r => <span key={r} className="ref-tag">{r}</span>)}
               </div>
@@ -91,21 +91,21 @@ export default function ReportPage() {
     return (
       <div style={{ paddingTop: 80, textAlign: "center", color: "var(--text-muted)", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div>
-          <div style={{ fontSize: "2rem", marginBottom: "0.75rem" }}>🔄</div>
+          <div style={{ fontSize: "1.5rem", marginBottom: "0.75rem", letterSpacing: "0.05em" }}>MEMUAT</div>
           <div>Memuat laporan...</div>
         </div>
       </div>
     );
   }
 
-  const modeLabels: Record<string, string> = { quick: "⚡ Quick Scan", deep: "🔬 Deep Scan", full: "🛡️ Full Audit" };
+  const modeLabels: Record<string, string> = { quick: "Quick Scan", deep: "Deep Scan", full: "Full Audit" };
   const total = Object.values(report.counts).reduce((a, b) => a + b, 0);
 
   const d = new Date(report.scanDate);
   const dateStr = d.toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const durStr = report.duration != null
     ? `${Math.floor(report.duration / 60)}m ${report.duration % 60}s`
-    : "—";
+    : "N/A";
 
   const filtered = activeFilter === "all"
     ? report.findings
@@ -134,13 +134,13 @@ export default function ReportPage() {
             <div className="report-target">{report.targetUrl}</div>
             <div className="report-badges">
               <span className="report-badge">{modeLabels[report.mode] || report.mode}</span>
-              <span className="report-badge">📅 {dateStr}</span>
-              <span className="report-badge">⏱ {durStr}</span>
+              <span className="report-badge">{dateStr}</span>
+              <span className="report-badge">{durStr}</span>
             </div>
           </div>
           <div style={{ display: "flex", gap: "0.65rem", flexShrink: 0 }}>
-            <button className="btn btn-secondary btn-sm" onClick={() => router.back()}>← Kembali</button>
-            <button className="btn btn-primary btn-sm" onClick={() => window.print()}>📥 Export PDF</button>
+            <button className="btn btn-secondary btn-sm" onClick={() => router.back()}>Kembali</button>
+            <button className="btn btn-primary btn-sm" onClick={() => window.print()}>Export PDF</button>
           </div>
         </div>
 
@@ -159,7 +159,7 @@ export default function ReportPage() {
         {/* Main: Findings */}
         <div className="report-main">
           <div style={{ fontFamily: "var(--font-display)", fontSize: "1.4rem", letterSpacing: "0.04em", marginBottom: "1rem" }}>
-            🔍 DAFTAR TEMUAN ({total})
+            DAFTAR TEMUAN ({total})
           </div>
 
           <div className="filter-chips">
@@ -177,7 +177,7 @@ export default function ReportPage() {
           <div className="findings-list">
             {filtered.length === 0 ? (
               <div style={{ textAlign: "center", padding: "3rem", color: "var(--text-muted)" }}>
-                <div style={{ fontSize: "2rem", marginBottom: "0.75rem" }}>🔍</div>
+                <div style={{ fontSize: "1.25rem", marginBottom: "0.75rem", letterSpacing: "0.08em" }}>[ ]</div>
                 <div>Tidak ada temuan dalam kategori ini</div>
               </div>
             ) : (
@@ -191,7 +191,7 @@ export default function ReportPage() {
           {/* Risk Gauge */}
           <div className="report-gauge-wrap">
             <div style={{ fontSize: "0.65rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--text-muted)", marginBottom: "1rem" }}>
-              ⚠️ Risk Score
+              Risk Score
             </div>
             <div className="report-gauge">
               <svg viewBox="0 0 120 120" style={{ transform: "rotate(-90deg)", width: "100%", height: "100%" }}>
@@ -236,7 +236,7 @@ export default function ReportPage() {
           {/* Agent Summary */}
           <div>
             <div style={{ fontSize: "0.65rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
-              🤖 Agent Summary
+              Agent Summary
             </div>
             <div className="agent-summary-list">
               {Object.entries(report.agentStats || {}).map(([key, stat]) => {
@@ -246,7 +246,6 @@ export default function ReportPage() {
                 };
                 return (
                   <div key={key} className="agent-summary-row">
-                    <div className="agent-summary-icon">{stat.icon}</div>
                     <div className="agent-summary-name">{names[key] || key}</div>
                     <div className="agent-summary-count" style={{ color: stat.color }}>{stat.findings}</div>
                   </div>
@@ -260,7 +259,7 @@ export default function ReportPage() {
           {/* Severity Bars */}
           <div>
             <div style={{ fontSize: "0.65rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--text-muted)", marginBottom: "0.75rem" }}>
-              📊 Distribusi
+              Distribusi
             </div>
             <div className="sev-bars">
               {(["critical", "high", "medium", "low", "info"] as Severity[]).map(s => {

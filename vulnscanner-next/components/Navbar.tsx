@@ -47,16 +47,16 @@ export default function Navbar() {
     }
   };
 
-  const isHome     = pathname === "/" && activeSection === "home";
+  const isHome      = pathname === "/" && activeSection === "home";
   const isCaraKerja = pathname === "/" && activeSection === "cara-kerja";
-  const isRiwayat  = pathname === "/history";
+  const isRiwayat   = pathname === "/history";
 
   return (
     <>
       <nav className="navbar">
         {/* Logo */}
         <Link href="/" className="navbar-brand" onClick={() => setMenuOpen(false)}>
-          <span className="brand-icon">🛡️</span>
+          <span className="brand-icon">VS</span>
           Vuln<span className="brand-accent">Scanner</span> AI
         </Link>
 
@@ -84,13 +84,13 @@ export default function Navbar() {
         <div className="mobile-menu-overlay" onClick={() => setMenuOpen(false)}>
           <div className="mobile-menu" onClick={e => e.stopPropagation()}>
             <Link href="/" className={`mobile-nav-link${isHome ? " active" : ""}`} onClick={() => setMenuOpen(false)}>
-              🏠 Home
+              Home
             </Link>
             <a href="/#cara-kerja" className={`mobile-nav-link${isCaraKerja ? " active" : ""}`} onClick={handleCaraKerja}>
-              📖 Cara Kerja
+              Cara Kerja
             </a>
             <Link href="/history" className={`mobile-nav-link${isRiwayat ? " active" : ""}`} onClick={() => setMenuOpen(false)}>
-              📋 Riwayat
+              Riwayat
             </Link>
           </div>
         </div>
