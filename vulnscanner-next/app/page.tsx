@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { HistoryEntry, ScanMode, ScanReport } from "@/lib/types";
+import CRTCharacter from "@/components/CRTCharacter";
 
 /* ================================================================
    Donut Chart (CSS conic-gradient, no external lib)
@@ -91,8 +92,8 @@ export default function HomePage() {
   const [mode, setMode] = useState<ScanMode>("quick");
   const [lastReport, setLastReport]   = useState<ScanReport | null>(null);
   const [recentScans, setRecentScans] = useState<HistoryEntry[]>([]);
-  const [scanCount, setScanCount]     = useState(0);
   const [mounted, setMounted]         = useState(false);
+  const [customFace, setCustomFace]   = useState("");
 
   /* ---- Load last report & history ---- */
   useEffect(() => {
@@ -102,26 +103,20 @@ export default function HomePage() {
 
     const history: HistoryEntry[] = JSON.parse(localStorage.getItem("scanHistory") || "[]");
     setRecentScans(history.slice(0, 5));
-
-    const target = Math.max(history.length, 1247);
-    let n = 0;
-    const step = target / 80;
-    const t = setInterval(() => {
-      n += step;
-      if (n >= target) { n = target; clearInterval(t); }
-      setScanCount(Math.round(n));
-    }, 16);
-    return () => clearInterval(t);
   }, []);
 
-  /* ---- Matrix Rain Canvas ---- */
+  /* ---- Matrix Rain Canvas — covers full hero incl. stats ---- */
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    const hero = canvas.parentElement;
+    const resize = () => {
+      canvas.width  = window.innerWidth;
+      canvas.height = hero ? hero.offsetHeight : window.innerHeight;
+    };
     resize();
 
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789<>{}[]/?!@#$%^&*_+-=;:|`";
@@ -177,91 +172,121 @@ export default function HomePage() {
       <section className="hero">
         <canvas
           ref={canvasRef}
-          style={{ position: "absolute", inset: 0, opacity: 0.35, pointerEvents: "none", zIndex: 0 }}
+          style={{ opacity: 0.35, pointerEvents: "none", zIndex: 0 }}
         />
         <div className="hero-glow" />
 
-        <div className="hero-eyebrow anim-fadeInUp">
-          AI-Powered Web Security Scanner
-        </div>
-
-        <h1 className="hero-title anim-fadeInUp delay-1">
-          VULN<span className="title-accent">SCANNER</span> AI
-        </h1>
-
-        <p className="hero-subtitle anim-fadeInUp delay-2">
-          Temukan celah keamanan website sebelum hacker menemukannya.
-        </p>
-
-        {/* Scan Input Box */}
-        <div className="scan-box anim-fadeInUp delay-3">
-          <div className="scan-box-inner">
-            <div className="scan-input-row">
-              <input
-                id="urlInput"
-                type="url"
-                className="input-field mono"
-                placeholder="https://target-website.com"
-                autoComplete="off"
-                value={url}
-                onChange={e => setUrl(e.target.value)}
-                onKeyDown={e => e.key === "Enter" && handleScan()}
-              />
-              <button className="btn btn-primary btn-lg" onClick={handleScan}>
-                Mulai Analisis
-              </button>
+        {/* Two-column layout: content left, CRT character right */}
+        <div className="hero-with-character">
+          {/* LEFT: Text & Scanner Input */}
+          <div className="hero-content-left">
+            <div className="hero-eyebrow anim-fadeInUp">
+              AI-Powered Web Security Scanner
             </div>
 
-            <div className="scan-modes">
-              {(["quick", "deep", "full"] as const).map(m => (
-                <button
-                  key={m}
-                  className={`scan-mode-btn${mode === m ? " active" : ""}`}
-                  onClick={() => setMode(m)}
-                >
-                  <span className="mode-label">
-                    {m === "quick" ? "Quick Scan" : m === "deep" ? "Deep Scan" : "Full Audit"}
-                  </span>
-                  <span className="mode-time">
-                    {m === "quick" ? "~2 mnt" : m === "deep" ? "~8 mnt" : "~20 mnt"}
-                  </span>
-                </button>
-              ))}
+            <h1 className="hero-title anim-fadeInUp delay-1">
+              VULN<span className="title-accent">SCANNER</span> AI
+            </h1>
+
+            <p className="hero-subtitle anim-fadeInUp delay-2">
+              Temukan celah keamanan website sebelum hacker menemukannya.
+            </p>
+
+            {/* Scan Input Box */}
+            <div className="scan-box anim-fadeInUp delay-3">
+              <div className="scan-box-inner">
+                <div className="scan-input-row">
+                  <input
+                    id="urlInput"
+                    type="url"
+                    className="input-field mono"
+                    placeholder="https://target-website.com"
+                    autoComplete="off"
+                    value={url}
+                    onChange={e => setUrl(e.target.value)}
+                    onKeyDown={e => e.key === "Enter" && handleScan()}
+                  />
+                  <button className="btn btn-primary btn-lg" onClick={handleScan}>
+                    Mulai Analisis
+                  </button>
+                </div>
+
+                <div className="scan-modes">
+                  {(["quick", "deep", "full"] as const).map(m => (
+                    <button
+                      key={m}
+                      className={`scan-mode-btn${mode === m ? " active" : ""}`}
+                      onClick={() => setMode(m)}
+                    >
+                      <span className="mode-label">
+                        {m === "quick" ? "Quick Scan" : m === "deep" ? "Deep Scan" : "Full Audit"}
+                      </span>
+                      <span className="mode-time">
+                        {m === "quick" ? "~2 mnt" : m === "deep" ? "~8 mnt" : "~20 mnt"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="scan-disclaimer anim-fadeInUp delay-4">
+              <span>
+                Hanya untuk <strong>ethical security testing</strong>. Pastikan Anda memiliki izin
+                dari pemilik website sebelum scanning. Penggunaan tanpa izin dapat melanggar hukum.
+              </span>
             </div>
           </div>
-        </div>
 
-        <div className="scan-disclaimer anim-fadeInUp delay-4">
-          <span>
-            Hanya untuk <strong>ethical security testing</strong>. Pastikan Anda memiliki izin
-            dari pemilik website sebelum scanning. Penggunaan tanpa izin dapat melanggar hukum.
-          </span>
-        </div>
-
-        {/* Hero Stats */}
-        <div className="hero-stats anim-fadeInUp delay-5">
-          {[
-            { num: scanCount.toLocaleString("en-US"), label: "Total Scans" },
-            { num: "20+", label: "Vuln Types" },
-            { num: "5", label: "AI Agents" },
-            { num: "98%", label: "Detection Rate" },
-          ].map(s => (
-            <div key={s.label} className="hero-stat">
-              <div className="hero-stat-num" suppressHydrationWarning>{s.num}</div>
-              <div className="hero-stat-label">{s.label}</div>
+          {/* RIGHT: CRT Monitor Character + Face Customizer */}
+          <div className="hero-character-right anim-fadeInUp delay-2">
+            <div className="crt-float">
+              <CRTCharacter customFace={customFace} />
             </div>
-          ))}
+            {/* Face Customizer */}
+            <div className="crt-face-customizer">
+              <label className="crt-customizer-label">✏️ Custom wajah AI</label>
+              <div className="crt-customizer-row">
+                <input
+                  type="text"
+                  className="crt-customizer-input"
+                  placeholder="😊 😎 (^_^) UwU"
+                  maxLength={6}
+                  value={customFace}
+                  onChange={e => setCustomFace(e.target.value)}
+                />
+                {customFace && (
+                  <button
+                    className="crt-customizer-clear"
+                    onClick={() => setCustomFace("")}
+                    title="Reset ke default"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* CARA KERJA SECTION */}
       <section className="cara-kerja-section" id="cara-kerja">
         <div className="container">
-          <div className="section-eyebrow">Cara Kerja</div>
-          <h2 className="section-title">Dari URL ke Laporan Lengkap</h2>
-          <p className="section-desc">
-            4 langkah sederhana, 5 AI agent, hasil analisis komprehensif dalam hitungan menit.
-          </p>
+          {/* Header row: text left, mini robot right */}
+          <div className="cara-kerja-header-row">
+            <div>
+              <div className="section-eyebrow">Cara Kerja</div>
+              <h2 className="section-title">Dari URL ke Laporan Lengkap</h2>
+              <p className="section-desc">
+                4 langkah sederhana, 5 AI agent, hasil analisis komprehensif dalam hitungan menit.
+              </p>
+            </div>
+            {/* Mini CRT robot — kecil, dekoratif */}
+            <div className="crt-mini-float" style={{ marginBottom: "0.5rem" }}>
+              <CRTCharacter mini label="AI Agent" />
+            </div>
+          </div>
 
           <div className="steps-grid">
             {[
@@ -283,19 +308,29 @@ export default function HomePage() {
       {/* DASHBOARD / HASIL SCAN SECTION */}
       <section className="dashboard-section section" id="dashboard">
         <div className="container">
-          <div className="section-eyebrow">
-            {lastReport ? "Hasil Scan Terakhir" : "Dashboard Keamanan"}
+          {/* Header row: title + mini robot */}
+          <div className="dashboard-header-row">
+            <div>
+              <div className="section-eyebrow">
+                {lastReport ? "Hasil Scan Terakhir" : "Dashboard Keamanan"}
+              </div>
+              <h2 className="section-title">
+                {lastReport
+                  ? lastReport.targetUrl.replace(/^https?:\/\//, "")
+                  : "Mulai scan pertama Anda"}
+              </h2>
+              {!lastReport && (
+                <p className="section-desc" style={{ marginBottom: "0" }}>
+                  Masukkan URL di atas dan klik &quot;Mulai Analisis&quot; — hasil akan muncul di sini.
+                </p>
+              )}
+            </div>
+            {/* Mini CRT robot — kecil di pojok kanan header */}
+            <div className="crt-mini-float" style={{ marginBottom: "0.25rem" }}>
+              <CRTCharacter mini label="Scanner" />
+            </div>
           </div>
-          <h2 className="section-title">
-            {lastReport
-              ? lastReport.targetUrl.replace(/^https?:\/\//, "")
-              : "Mulai scan pertama Anda"}
-          </h2>
-          {!lastReport && (
-            <p className="section-desc" style={{ marginBottom: "2rem" }}>
-              Masukkan URL di atas dan klik &quot;Mulai Analisis&quot; — hasil akan muncul di sini.
-            </p>
-          )}
+
           {lastReport && mounted && (
             <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", marginBottom: "2rem", marginTop: "0.5rem" }}>
               <span className="report-badge" suppressHydrationWarning>
