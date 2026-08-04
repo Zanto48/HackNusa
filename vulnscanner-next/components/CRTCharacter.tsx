@@ -218,20 +218,25 @@ export default function CRTCharacter({ mini = false, label, customFace = "" }: C
       {/* ② NECK */}
       <div className="crt-neck" />
 
-      {/* ③ BODY */}
+      {/* ③ BODY — torso + tangan (sebagai sibling, bukan child torso) */}
       <div className="crt-body">
+        {/* Tangan kiri — di luar torso agar tidak terpotong */}
+        <div
+          className="crt-arm crt-arm-left"
+          style={mood === "angry" ? { animation: "crt-arm-angry-left 0.35s ease-in-out infinite" } : {}}
+        />
+        {/* Tangan kanan */}
+        <div
+          className="crt-arm crt-arm-right"
+          style={mood === "angry" ? { animation: "crt-arm-angry-right 0.35s ease-in-out infinite" } : {}}
+        />
+
+        {/* Torso — hanya badan, tidak berisi tangan */}
         <div className="crt-torso">
           <div className="crt-torso-inner" />
           <div className="crt-body-glow" />
-          <div
-            className="crt-arm crt-arm-left"
-            style={mood === "angry" ? { animation: "crt-arm-angry-left 0.35s ease-in-out infinite" } : {}}
-          />
-          <div
-            className="crt-arm crt-arm-right"
-            style={mood === "angry" ? { animation: "crt-arm-angry-right 0.35s ease-in-out infinite" } : {}}
-          />
         </div>
+
         <div className="crt-legs">
           <div className="crt-leg crt-leg-left" />
           <div className="crt-leg crt-leg-right" />

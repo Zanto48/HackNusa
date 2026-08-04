@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import { FaceProvider } from "@/lib/FaceContext";
+import FloatingCRT from "@/components/FloatingCRT";
 
 export const metadata: Metadata = {
   title: "VulnScanner AI — Web Security Intelligence Platform",
@@ -14,9 +16,13 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className="bg-grid">
-        <Navbar />
-        {children}
-        <div className="toast-container" id="toastContainer" />
+        <FaceProvider>
+          <Navbar />
+          {children}
+          {/* Floating CRT: tampil di halaman selain home */}
+          <FloatingCRT />
+          <div className="toast-container" id="toastContainer" />
+        </FaceProvider>
       </body>
     </html>
   );

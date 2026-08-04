@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { HistoryEntry, ScanMode, ScanReport } from "@/lib/types";
 import CRTCharacter from "@/components/CRTCharacter";
+import { useFace } from "@/lib/FaceContext";
 
 /* ================================================================
    Donut Chart (CSS conic-gradient, no external lib)
@@ -87,13 +88,13 @@ function showToast(msg: string, type = "info") {
 export default function HomePage() {
   const router = useRouter();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { customFace, setCustomFace } = useFace();   // global, sync semua halaman
 
   const [url, setUrl]   = useState("");
   const [mode, setMode] = useState<ScanMode>("quick");
   const [lastReport, setLastReport]   = useState<ScanReport | null>(null);
   const [recentScans, setRecentScans] = useState<HistoryEntry[]>([]);
   const [mounted, setMounted]         = useState(false);
-  const [customFace, setCustomFace]   = useState("");
 
   /* ---- Load last report & history ---- */
   useEffect(() => {
@@ -245,12 +246,12 @@ export default function HomePage() {
             </div>
             {/* Face Customizer */}
             <div className="crt-face-customizer">
-              <label className="crt-customizer-label">✏️ Custom wajah AI</label>
+              <label className="crt-customizer-label">Custom wajah</label>
               <div className="crt-customizer-row">
                 <input
                   type="text"
                   className="crt-customizer-input"
-                  placeholder="😊 😎 (^_^) UwU"
+                  placeholder=""
                   maxLength={6}
                   value={customFace}
                   onChange={e => setCustomFace(e.target.value)}
@@ -259,7 +260,7 @@ export default function HomePage() {
                   <button
                     className="crt-customizer-clear"
                     onClick={() => setCustomFace("")}
-                    title="Reset ke default"
+                    title="Reset"
                   >
                     ✕
                   </button>
@@ -282,9 +283,9 @@ export default function HomePage() {
                 4 langkah sederhana, 5 AI agent, hasil analisis komprehensif dalam hitungan menit.
               </p>
             </div>
-            {/* Mini CRT robot — kecil, dekoratif */}
+            {/* Mini CRT robot — kecil, dekoratif, pakai wajah yg sama */}
             <div className="crt-mini-float" style={{ marginBottom: "0.5rem" }}>
-              <CRTCharacter mini label="AI Agent" />
+              <CRTCharacter mini label="AI Agent" customFace={customFace} />
             </div>
           </div>
 
@@ -327,7 +328,7 @@ export default function HomePage() {
             </div>
             {/* Mini CRT robot — kecil di pojok kanan header */}
             <div className="crt-mini-float" style={{ marginBottom: "0.25rem" }}>
-              <CRTCharacter mini label="Scanner" />
+              <CRTCharacter mini label="Scanner" customFace={customFace} />
             </div>
           </div>
 
